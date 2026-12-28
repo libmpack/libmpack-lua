@@ -72,6 +72,16 @@ describe('mpack', function()
         assert.is_nil(unpacked)
         assert.are_same(#msgpack, pos)
       end)
+
+      it('does not leak a partial string', function()
+        -- The leak is only detected by valgrind.
+        unpacked, pos = unpack(fhex('a3 61'))
+        assert.is_nil(unpacked)
+        assert.are_same(3, pos)
+        assert.has_error(function()
+          mpack.unpack(fhex('a3 61'))
+        end)
+      end)
     end)
 
     describe('msgpack chunk split over multiple calls', function()
